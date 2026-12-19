@@ -1,0 +1,10 @@
+target/
+data/
+*.db
+*.db.*
+.env
+.idea/
+*.iml
+.classpath
+.project
+.settings/

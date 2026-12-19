@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+build-demo/
+*.log
+.env*
+.DS_Store
+.idea/
+.vscode/
+*.db
+*.db.*
+*.iml

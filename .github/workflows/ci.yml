@@ -1,0 +1,55 @@
+name: Test and publish
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: server/pom.xml
+      - run: dart pub get --enforce-lockfile
+      - run: dart analyze
+      - run: dart test
+      - run: dart run tool/build.dart
+      - run: mvn -B -f server/pom.xml verify
+      - run: jar tf server/target/lumina-server.jar | grep -q 'BOOT-INF/classes/studio/app.js'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumina-studio
+          path: server/target/lumina-server.jar
+          if-no-files-found: error
+      - run: dart run tool/build.dart --demo
+      - run: |
+          mkdir public
+          cp -r build-demo/{fonts,app.js,index.html,mark.svg,style.css} public/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: public
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
