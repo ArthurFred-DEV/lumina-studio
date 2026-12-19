@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:web/web.dart' as web;
 import 'agenda.dart';
 
+const hosted = bool.fromEnvironment('HOSTED');
 const demo = bool.fromEnvironment('DEMO');
 const _key = 'lumina:demo:1';
 
@@ -13,6 +14,9 @@ class SalonStore {
 
   Future<Row> request(String method, String path, [Row? payload]) async {
     final req = http.Request(method, Uri.base.resolve('/api/$path'));
+    if (hosted && method != 'GET' && data['revision'] != null) {
+      req.headers['If-Match'] = '"${data['revision']}"';
+    }
     if (payload != null) {
       req.headers['Content-Type'] = 'application/json';
       req.bodyBytes = utf8.encode(jsonEncode(payload));
@@ -43,7 +47,7 @@ class SalonStore {
     if (demo) {
       persist(localChange(data, kind, id, values));
     } else {
-      await request(
+      final next = await request(
           values == null
               ? 'DELETE'
               : id == null
@@ -51,7 +55,11 @@ class SalonStore {
                   : 'PUT',
           id == null ? kind : '$kind/$id',
           values);
-      await load();
+      if (hosted) {
+        data = next;
+      } else {
+        await load();
+      }
     }
   }
 

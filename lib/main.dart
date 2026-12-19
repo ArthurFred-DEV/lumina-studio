@@ -28,6 +28,7 @@ String getValue(String id) {
 int getId(String id) => int.parse(getValue(id));
 DateTime selected = DateTime.now();
 String page = 'bookings', query = '';
+bool useList = window.matchMedia('(max-width: 720px)').matches;
 bool registering = false, busy = false;
 int? worker;
 Timer? message;
@@ -92,6 +93,11 @@ void main() {
 
 Future<void> load() async {
   await store.load();
+  if (hosted && data["onboarding"] == true) {
+    registering = true;
+    authView();
+    return;
+  }
   render();
 }
 
@@ -136,6 +142,52 @@ void handle(String what, String arg) {
       page = arg;
       query = '';
       render();
+    case 'layout':
+      useList = arg == 'list';
+      render();
+    case 'pick':
+      selected = DateTime.parse(arg);
+      render();
+    case 'probe':
+      execute(() async {
+        q('#report').textContent = 'Testando o banco…';
+        try {
+          final result = await store.request('POST', 'check', {});
+          q('#report').textContent = result['ok'] == true
+              ? 'Conexão confirmada. Leitura e gravação funcionando.'
+              : 'Não foi possível confirmar a conexão.';
+        } catch (_) {
+          q('#report').textContent =
+              'Não foi possível confirmar a conexão. Tente novamente.';
+        }
+      });
+    case 'settings':
+      showSettings();
+    case 'restore':
+      if (!hosted ||
+          !window.confirm(
+              'Restaurar a versão $arg? Os dados atuais serão substituídos e ficarão disponíveis no histórico para desfazer.'))
+        return;
+      execute(() async {
+        store.data = await store
+            .request('POST', 'restore', {'revision': int.parse(arg)});
+        modal.close();
+        worker = null;
+        query = '';
+        page = 'bookings';
+        render();
+        toast('Versão $arg restaurada.');
+      });
+    case 'backup':
+      if (!hosted ||
+          !window.confirm(
+              'Este arquivo contém os contatos dos clientes. Salve-o em local privado.'))
+        return;
+      final link = document.createElement('a') as HTMLAnchorElement;
+      link.href =
+          'data:application/json;charset=utf-8,${Uri.encodeComponent(jsonEncode(data))}';
+      link.download = 'lumina-dados-${iso(DateTime.now())}.json';
+      link.click();
     case 'date':
       selected = arg == 'today'
           ? DateTime.now()

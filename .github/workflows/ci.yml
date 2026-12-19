@@ -28,10 +28,16 @@ jobs:
           name: lumina-studio
           path: server/target/lumina-server.jar
           if-no-files-found: error
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test cloud/api.test.mjs
+      - run: dart run tool/build.dart --hosted
+      - run: node cloud/build.mjs
       - run: dart run tool/build.dart --demo
       - run: |
           mkdir public
-          cp -r build-demo/{fonts,app.js,index.html,mark.svg,style.css} public/
+          cp -r build-demo/{fonts,app.js,index.html,mark.svg,atelier.svg,style.css} public/
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

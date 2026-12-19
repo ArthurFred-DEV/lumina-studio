@@ -1,9 +1,15 @@
 import 'dart:io';
 
-// Both builds use identical screens. Only the Pages build includes the demo store.
+// The three clients share all screens. Only Pages includes the demo store.
 Future<void> main(List<String> args) async {
   final demo = args.contains('--demo');
-  final output = Directory(demo ? 'build-demo' : 'build')
+  final hosted = args.contains('--hosted');
+  if (hosted && demo) throw ArgumentError('Escolha apenas um tipo de build.');
+  final output = Directory(hosted
+      ? 'build-hosted'
+      : demo
+          ? 'build-demo'
+          : 'build')
     ..createSync(recursive: true);
   for (final item in Directory('web').listSync(recursive: true)) {
     if (item is File) {
@@ -20,6 +26,7 @@ Future<void> main(List<String> args) async {
         '-O2',
         '--no-source-maps',
         '-DDEMO=$demo',
+        '-DHOSTED=$hosted',
         '-o',
         '${output.path}/app.js',
         'lib/main.dart'

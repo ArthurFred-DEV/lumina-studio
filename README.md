@@ -8,6 +8,18 @@ Quando duas pessoas tentam reservar o mesmo horário, qual atendimento entra na 
 
 [![Agenda do salão com três profissionais, horários e atendimentos](docs/agenda.png)](https://arthurfred-dev.github.io/lumina-studio/)
 
+## Três formas de usar
+
+| Edição | Entrada | Onde ficam os dados |
+| --- | --- | --- |
+| Demonstração pública | GitHub Pages | No navegador, com exemplos fictícios |
+| Privada hospedada | Conta autorizada no ChatGPT Sites | Servidor em Cloudflare Workers e banco D1 |
+| Local | Conta cadastrada no servidor Java | Arquivo H2 da instalação |
+
+Na edição hospedada, clique em **Testar conexão** para verificar leitura e gravação. Depois informe o nome do salão e o seu. Cadastre o primeiro serviço, com preço e duração, e um cliente fictício. Abra **Agenda**, escolha o dia e reserve um horário. Atualize a página para conferir a persistência. O histórico do cliente mostra as reservas e o painel financeiro soma os atendimentos concluídos.
+
+Em **Meu salão e histórico**, é possível editar o cadastro e restaurar o estado de todo o salão antes de uma das dez últimas mudanças. Cada restauração também gera uma versão. **Exportar dados** baixa o estado atual em JSON com contatos, que deve ser guardado de forma privada. [Detalhes da versão hospedada](cloud/README.md).
+
 ## Testar a demonstração
 
 A versão do GitHub Pages usa somente o armazenamento local do navegador. Use dados fictícios. O botão **Restaurar exemplo** substitui suas alterações pelos dados de demonstração.
@@ -18,9 +30,9 @@ A versão do GitHub Pages usa somente o armazenamento local do navegador. Use da
 4. Abra um cadastro em **Clientes** e expanda o histórico. É possível navegar de volta a uma reserva específica.
 5. Em **Financeiro**, compare o realizado com o agendado e exporte o mês em CSV. A tabela inclui serviços e profissionais e omite nomes e telefones de clientes.
 
-A agenda funciona das 08:00 às 20:00 em intervalos de 15 minutos. Escolha um dia, filtre por profissional ou clique em um espaço vazio para iniciar um agendamento. Em telas pequenas, deslize a agenda horizontalmente para ver mais profissionais.
+A agenda funciona das 08:00 às 20:00 em intervalos de 15 minutos. Escolha um dia, filtre por profissional ou clique em um espaço vazio para iniciar um agendamento. No celular, a agenda abre em lista. Os botões ao lado do filtro alternam entre lista e grade. A faixa semanal exibe os dias e, no computador, a quantidade de atendimentos ativos.
 
-## Executar a versão completa
+## Executar a versão Java local
 
 Com **Java 21 ou posterior**, obtenha o artefato `lumina-studio` de uma [execução concluída](https://github.com/ArthurFred-DEV/lumina-studio/actions) e extraia o arquivo. Em uma pasta com permissão de escrita, execute
 
@@ -45,13 +57,14 @@ mvn -B -f server/pom.xml verify
 java -jar server/target/lumina-server.jar
 ```
 
-Para gerar separadamente o exemplo estático em `build-demo/`, execute `dart run tool/build.dart --demo`. O GitHub Actions testa as duas linguagens, empacota o aplicativo completo e publica apenas a demonstração no Pages.
+Para gerar separadamente o exemplo estático em `build-demo/`, execute `dart run tool/build.dart --demo`. O GitHub Actions testa as três edições, empacota o aplicativo Java e publica apenas a demonstração no Pages.
 
 ## Arquitetura e decisões
 
 | Parte | Funcionamento |
 | --- | --- |
 | [Interface em Dart](lib/views.dart) | Agenda por profissional, formulários, histórico de clientes e painel mensal. |
+| [Servidor da edição hospedada](cloud/api.mjs) | Verificação de identidade, revisões por salão, gravação condicional, instantâneos e recuperação transacional no D1. |
 | [Acesso a dados](lib/store.dart) | Uma opção de compilação seleciona a API da mesma origem ou o modo local. A aplicação conectada não salva credenciais no armazenamento do navegador. |
 | [API Spring Boot](server/src/main/java/app/lumina) | Uma sessão associa o responsável ao salão. As consultas e gravações usam o identificador recuperado no servidor. |
 | [Agenda transacional](server/src/main/java/app/lumina/SalonStore.java) | As gravações são serializadas por salão. Os horários ocupados são verificados na mesma transação em que a reserva é salva. |
@@ -61,6 +74,6 @@ O cliente sinaliza conflitos antes do envio. A API verifica a disponibilidade no
 
 ## Escopo atual
 
-A versão conectada usa uma instância de servidor, um arquivo H2 e uma conta de gestão por salão. Profissionais são registros da agenda. A operação comercial ainda exige hospedagem, HTTPS, backups, monitoramento, controles de acesso e recuperação de contas. Cobrança de assinaturas, pagamentos e lembretes externos ficam fora desta versão.
+A edição hospedada foi preparada para um piloto privado. Há uma conta de gestão por salão. Cada profissional tem uma coluna na agenda e o acesso individual da equipe ainda não está implementado. O histórico no mesmo banco protege contra edições acidentais. Para uma operação comercial, ainda faltam cópias externas automatizadas com recuperação testada, monitoramento com alertas e um processo de atendimento e privacidade definido pelo operador. O produto não processa pagamentos nem cobra assinaturas.
 
 As fontes DM Sans e Cormorant Garamond são distribuídas com suas licenças em [web/fonts](web/fonts).

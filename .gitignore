@@ -9,3 +9,6 @@ build-demo/
 *.db
 *.db.*
 *.iml
+build-hosted/
+cloud/dist/
+cloud/.openai/

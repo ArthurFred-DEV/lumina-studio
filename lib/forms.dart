@@ -17,17 +17,59 @@ String select(String id, String label, Map<dynamic, dynamic> values,
 
 void authView() {
   final extras = registering
-      ? field('salon', 'Nome do salão', attrs: 'maxlength="100"') +
-          field('name', 'Responsável', attrs: 'maxlength="100"')
+      ? field('salon', 'Nome do salão',
+              attrs:
+                  'maxlength="100" autocomplete="organization" placeholder="Ex. Ateliê Amora"') +
+          field('name', 'Seu nome',
+              attrs: 'maxlength="100" autocomplete="name"')
       : '';
+  final credentials = hosted
+      ? ''
+      : field('email', 'E-mail',
+              type: 'email', attrs: 'autocomplete="email" maxlength="254"') +
+          field('password', 'Senha',
+              type: 'password',
+              attrs:
+                  'minlength="8" autocomplete="${registering ? "new" : "current"}-password"');
+  final start = hosted && !registering
+      ? '<a class="primary" target="_top" href="/signin-with-chatgpt?return_to=/">Entrar com ChatGPT</a>'
+      : '<button class="primary">${registering ? "Criar meu salão" : "Entrar"}</button>';
   put('#app',
-      '''<div class="auth"><section>${brand()}<h1>${registering ? 'Criar salão' : 'Boas-vindas'}</h1>
- <p>${registering ? 'Organize a agenda da sua equipe.' : 'Entre para administrar seu salão.'}</p>
- <form>$extras${field('email', 'E-mail', type: 'email', attrs: 'autocomplete="email" maxlength="254"')}
- ${field('password', 'Senha', type: 'password', attrs: 'minlength="8" autocomplete="${registering ? "new" : "current"}-password"')}
- <div id="auth-error" role="alert"></div>
- <button class="primary">${registering ? 'Criar conta' : 'Entrar'}</button>
- ${button('register', registering ? 'Já tenho uma conta' : 'Cadastrar meu salão')}</form></section></div>''');
+      '''<div class="auth"><div class="cover">${brand()}<img src="atelier.svg" alt=""></div>
+      <section><div class="kicker">${hosted ? 'Acesso privado' : 'Lúmina Studio'}</div>
+      <h1>${registering ? 'Seu salão' : 'Boas-vindas'}</h1>
+      <p>${registering ? 'Você será o primeiro profissional da agenda. Depois, poderá cadastrar sua equipe.' : 'Entre para administrar seu salão.'}</p>
+      <form>$extras$credentials<div id="auth-error" role="alert"></div>$start
+      ${hosted ? '' : button('register', registering ? 'Já tenho uma conta' : 'Cadastrar meu salão')}</form>
+      ${hosted && registering ? '<p class="private">Sua conta do ChatGPT dá acesso a este espaço privado. ${signout()}</p>${diagnostic()}' : ''}</section></div>''');
+}
+
+String diagnostic() =>
+    '<div class="probe">${button("probe", "Testar conexão")}<small id="report" role="status"></small></div>';
+
+void showSettings() {
+  if (!hosted) return;
+  editing = 'profile';
+  editingId = null;
+  final history = rows(data, 'history').map((row) {
+    final stamp = DateTime.parse(row["savedAt"]).toLocal();
+    final stampText =
+        '${pad(stamp.day)}/${pad(stamp.month)}/${stamp.year} às ${pad(stamp.hour)}:${pad(stamp.minute)}';
+    return '<div class="point"><div>Antes de ${esc(row["reason"])}<small>$stampText · Versão ${row["revision"]}</small></div>${button("restore", "Restaurar", arg: row["revision"].toString(), css: "outline")}</div>';
+  }).join();
+  put('dialog',
+      '''<div class="line"><h2 id="dialog-title">Meu salão</h2>${button('close', icon('close'), hint: 'Fechar')}</div>
+    <form>
+    ${field("salon", "Nome do salão", initial: data['salon'], attrs: 'maxlength="100"')}
+    ${field("name", "Responsável", initial: data['name'], attrs: 'maxlength="100"')}
+    <div id="issue" role="alert"></div>
+    <div class="controls">${button("close", "Voltar", css: "outline")}<button class="primary" id="save">Salvar</button></div>
+    </form><h3>Histórico de versões</h3>
+    <p class="explainer">Você pode voltar ao estado de todo o salão antes de cada uma das últimas dez alterações. As cópias ficam no mesmo banco.</p>
+    ${history.isEmpty ? '<p>O histórico começa na primeira alteração.</p>' : history}
+    ${diagnostic()}''');
+  modal.showModal();
+  modal.scrollTop = 0;
 }
 
 String clientHistory(int id) {
@@ -161,12 +203,20 @@ int readPrice(String raw) {
 Future<void> submit() async {
   if (!modal.open) {
     await store.request('POST', registering ? 'register' : 'login', {
-      'email': getValue('email').trim(),
-      'password': getValue('password'),
+      if (!hosted) 'email': getValue('email').trim(),
+      if (!hosted) 'password': getValue('password'),
       if (registering) 'salon': getValue('salon').trim(),
       if (registering) 'name': getValue('name').trim()
     });
     await load();
+    return;
+  }
+  if (hosted && editing == 'profile') {
+    store.data = await store.request('PUT', 'profile',
+        {'name': getValue('name').trim(), 'salon': getValue('salon').trim()});
+    modal.close();
+    render();
+    toast('Dados do salão atualizados.');
     return;
   }
   final Row changes = editing == 'bookings'

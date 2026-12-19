@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 460" fill="none">
+<title>Perfil com camélia e ondas de cabelo</title>
+<defs>
+<path id="petal" d="M0 0Q-30-37-7-48Q15-55 14-30Q12-11 0 0Z" fill="#dd825e" stroke="#502738" stroke-width="1.2"/>
+<g id="flower">
+<use href="#petal" transform="rotate(0) scale(1)"/>
+<use href="#petal" transform="rotate(36) scale(0.78)"/>
+<use href="#petal" transform="rotate(72) scale(1)"/>
+<use href="#petal" transform="rotate(108) scale(0.78)"/>
+<use href="#petal" transform="rotate(144) scale(1)"/>
+<use href="#petal" transform="rotate(180) scale(0.78)"/>
+<use href="#petal" transform="rotate(216) scale(1)"/>
+<use href="#petal" transform="rotate(252) scale(0.78)"/>
+<use href="#petal" transform="rotate(288) scale(1)"/>
+<use href="#petal" transform="rotate(324) scale(0.78)"/>
+<circle r="12" fill="#f9d4a4"/><g fill="#783c40"><circle cx="-5" cy="-4" r="2"/><circle cx="1" cy="5" r="2"/><circle cx="4" cy="-4" r="2"/></g></g>
+</defs>
+<path d="M40 357V184C40-33 350-33 350 184V357" stroke="#c99070" stroke-width="1.4"/>
+<path d="M48 356V184C48-21 342-21 342 184V356" stroke="#c99070" stroke-width=".8"/>
+<circle cx="193" cy="191" r="138" fill="#b16552"/>
+<path d="M56 363Q142 338 141 308L128 88C221 21 318 114 295 219C275 322 327 279 371 344L366 435H34Z" fill="#341e30"/>
+<path fill="#f0b789" d="M99 387Q204 346 194 286C140 307 153 269 129 254L124 241Q98 240 109 224Q136 194 126 170C160 150 196 117 203 98Q243 160 233 197C265 165 274 229 245 242Q240 285 281 319L249 397Z"/>
+<path d="M194 285Q217 275 226 259Q223 289 186 324Z" fill="#b76654"/>
+<path d="M129 170Q156 156 173 179Q148 170 129 174ZM132 190Q150 201 173 189Q155 209 132 190Z" fill="#442337"/>
+<g stroke="#442337" stroke-width="2" stroke-linecap="round">
+<path d="M144 195l-7 6m13-4-4 6m9-6-2 6m-33 30q8-6 12 0m108-19q16-31 17 0q-2 13-9 12"/>
+</g>
+<path d="M125 247Q130 242 134 247L154 244Q133 266 125 247Z" fill="#9a3943"/>
+<path d="M100 395C143 362 272 414 244 246C372 303 349 399 310 442L86 451Z" fill="#783650"/>
+<path d="M25 429C-18 313 151 350 119 268C174 321 85 357 65 378Q36 403 25 429Z" fill="#3f2234"/>
+<g stroke-linecap="round" stroke="#da9479" stroke-width="1.5">
+<path d="M22 407C38 340 148 339 116 276M36 410C65 353 153 347 127 288M64 390C108 349 147 352 134 301M111 163Q156 134 168 91"/>
+<path d="M77 219 C61 72 224 14 288 113"/>
+<path d="M83 209 C68 69 222 19 282 122"/>
+<path d="M89 199 C75 66 220 24 276 131"/>
+<path d="M95 189 C82 63 218 29 270 140"/>
+<path d="M101 179 C89 60 216 34 264 149"/>
+<path d="M107 169 C96 57 214 39 258 158"/>
+<path d="M113 159 C103 54 212 44 252 167"/>
+<path d="M119 149 C110 51 210 49 246 176"/>
+<path d="M125 139 C117 48 208 54 240 185"/>
+<path d="M131 129 C124 45 206 59 234 194"/>
+<path d="M199 88 C340 180 207 248 335 309"/>
+<path d="M207 90 C336 194 214 246 339 318"/>
+<path d="M215 92 C332 208 221 244 343 327"/>
+<path d="M223 94 C328 222 228 242 347 336"/>
+<path d="M231 96 C324 236 235 240 351 345"/>
+<path d="M239 98 C320 250 242 238 355 354"/>
+<path d="M247 100 C316 264 249 236 359 363"/>
+<path d="M255 102 C312 278 256 234 363 372"/>
+<path d="M263 104 C308 292 263 232 367 381"/>
+<path d="M271 106 C304 306 270 230 371 390"/>
+<path d="M210 100Q270 153 277 198M81 383Q195 390 219 351M245 269C254 392 95 355 62 430M244 285C258 396 117 365 81 432M246 308C251 392 148 381 119 421"/>
+</g>
+<path d="M241 241Q213 279 240 295Q264 275 241 241Z" stroke="#ffda96" stroke-width="3"/>
+<circle cx="241" cy="240" r="6" fill="#ffda96"/>
+<g fill="#8c9680" stroke="#412134" stroke-width="2">
+<path d="M281 382Q228 330 264 281Q302 321 281 382ZM284 385Q333 302 385 319Q357 378 284 385ZM275 398Q197 437 167 402Q214 368 275 398Z"/>
+<path d="M328 352Q320 306 366 274Q368 331 328 352ZM290 402Q350 387 375 433Q321 439 290 402Z"/>
+</g>
+<g stroke="#f6c6a0" stroke-width="1.3">
+<path d="M282 381L264 302M298 372L371 327M264 397L183 402M330 350L359 291M291 402L364 427"/>
+</g>
+<use href="#flower" transform="translate(285 388) scale(1.27)"/>
+<use href="#flower" transform="translate(336 345) scale(.60) rotate(20)"/>
+<use href="#flower" transform="translate(220 380) scale(.53)"/>
+<path d="M17 430Q133 440 219 416M17 438Q143 449 232 420" stroke="#cd8e71" stroke-width="1.5"/>
+</svg>

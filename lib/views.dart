@@ -43,7 +43,7 @@ const icons = {
   'staff':
       'M13 8A4 4 0 1 1 5 8A4 4 0 1 1 13 8 M2 20V19Q2 15 9 15T16 19V20 M16 5Q22 8 16 11 M18 15Q22 16 22 20',
   'services':
-      'M2 12Q10 11 12 2Q14 11 22 12Q13 14 12 22Q10 14 2 12Z M19 2V7 M17 4H22',
+      'M8 14L20 3 M8 10L20 21 M5 4A3 3 0 1 0 5 10A3 3 0 1 0 5 4M5 14A3 3 0 1 0 5 20A3 3 0 1 0 5 14',
   'finance': 'M3 3V21H22 M7 16V12 M12 16V6 M17 16V10',
   'refresh': 'M4 5V11H10 M4 11A8 8 0 1 1 6 18',
   'logout': 'M10 4H4V20H10 M8 12H21 M16 7L21 12L16 17',
@@ -53,6 +53,8 @@ const icons = {
   'close': 'M5 5L19 19 M19 5L5 19',
   'csv': 'M12 3V16 M7 11L12 16L17 11 M3 16V21H21V16',
   'search': 'M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10 M15 15L21 21',
+  'list': 'M4 6H5 M9 6H21 M4 12H5 M9 12H21 M4 18H5 M9 18H21',
+  'grid': 'M3 4H21V20H3Z M9 4V20 M15 4V20 M3 10H21',
   'check': 'M4 12L10 18L20 6'
 };
 
@@ -70,10 +72,56 @@ String initials(String name) => esc(name
     .join()
     .toUpperCase());
 String brand() =>
-    '<div class="brand"><img src="mark.svg" width="39" alt="">Lúmina<span>STUDIO</span></div>';
+    '<div class="brand"><img src="mark.svg" width="39" alt=""><div>Lúmina<span>STUDIO</span></div></div>';
 String person(Row row, String description, {int tone = 0}) =>
     '<div class="person"><b class="avatar c$tone">${initials(row["name"])}</b><div><strong>${esc(row["name"])}</strong><small>${esc(description)}</small></div></div>';
 String tone(int id) => 'c${(id - 1) % 4}';
+
+String signout() =>
+    '<a href="/signout-with-chatgpt?return_to=/" target="_top">Sair</a>';
+
+String week() {
+  final dates = List.generate(
+      7,
+      (i) => DateTime(selected.year, selected.month,
+          selected.day - selected.weekday + 1 + i));
+  final visible = rows(data, 'bookings').where((b) =>
+      b['status'] != 'cancelled' && (worker == null || b['staffId'] == worker));
+  return '<div class="week">' +
+      dates.map((d) {
+        final value = iso(d);
+        final count = visible.where((b) => b["date"] == value).length;
+        final day = weekdays[d.weekday - 1].substring(0, 3);
+        return button('pick',
+            '<span>$day</span><strong>${pad(d.day)}</strong><i>${count == 0 ? "" : count}</i>',
+            css:
+                '${value == date ? "chosen" : ""} ${value == iso(DateTime.now()) ? "today" : ""}',
+            arg: value,
+            hint: '${weekdays[d.weekday - 1]}, ${d.day} · $count atendimentos');
+      }).join() +
+      '</div>';
+}
+
+String appointments(List<Row> slots) {
+  if (slots.isEmpty)
+    return '<section class="empty"><h2>Dia livre</h2><p>Não há agendamentos para esta seleção.</p></section>';
+  return '<section class="appointments">' +
+      slots.map((b) {
+        final t = b['time'];
+        final staff = lookup(data, "staff", b["staffId"]);
+        final client = lookup(data, "clients", b["clientId"]);
+        final service = lookup(data, "services", b["serviceId"]);
+        final end = hhmm(minutes(t) + b['minutes'] as int);
+        return button(
+            "edit",
+            '''<time>$t<small>$end</small></time><div><strong>${esc(client['name'])}</strong>
+      <small>${esc(service['name'])} · ${esc(staff['name'])}</small></div>
+      ${b['status'] == 'completed' ? '<i aria-label="Concluído">${icon("check")}</i>' : icon("right")}''',
+            arg: 'bookings/${b["id"]}',
+            css: 'appointment ${tone(b["staffId"])}');
+      }).join() +
+      '</section>';
+}
 
 void render() {
   final primary = page == 'finance'
@@ -88,19 +136,24 @@ void render() {
   final note = demo
       ? '<div class="demo"><strong>Demonstração</strong><small>Use dados fictícios. As alterações ficam neste navegador.</small>${button("reset", "Restaurar exemplo")}</div>'
       : '';
-  final end = demo ? '' : button('logout', icon('logout'), hint: 'Sair');
+  final art = '<div class="art"><img src="atelier.svg" alt=""></div>';
+  final end = demo
+      ? ''
+      : hosted
+          ? signout()
+          : button('logout', icon('logout'), hint: 'Sair');
   final body = switch (page) {
     'bookings' => agenda(),
     'finance' => finance(),
     _ => directory(),
   };
   put('#app', '''
- <aside>${brand()}<nav>$nav</nav>$note<div class="user">$owner$end</div></aside>
+ <aside>${brand()}<nav>$nav</nav>$art$note<div class="user">$owner$end</div></aside>
  <main>
- <header><div class="salon">${esc(data["salon"])} ${demo ? '<span>Demo local</span>' : ''}</div>
- <div class="line"><h1>${sections[page]}</h1><div class="controls">${button('refresh', icon('refresh'), hint: 'Atualizar', css: 'outline')}$primary</div></div></header>
+ <header><div class="head-title"><div class="salon">${esc(data["salon"])} ${demo ? '<span>Demo local</span>' : hosted ? button("settings", "Meu salão", css: "settings") : ''}</div>
+ <h1>${sections[page]}</h1></div><div class="controls">${button('refresh', icon('refresh'), hint: 'Atualizar', css: 'outline')}$primary</div></header>
  $body
- <footer>${demo ? 'Demonstração local · use somente dados fictícios. ${button("reset", "Restaurar")}' : button('logout', 'Sair da conta')}<a href="https://github.com/ArthurFred-DEV/lumina-studio" target="_blank" rel="noopener">GitHub ↗</a></footer>
+ <footer>${demo ? 'Demonstração local · use somente dados fictícios. ${button("reset", "Restaurar")}' : hosted ? signout() : button('logout', 'Sair da conta')}${hosted ? '<div class="footer-tools">${button("settings", "Meu salão e histórico")}${button("backup", "Exportar dados")}</div>' : '<a href="https://github.com/ArthurFred-DEV/lumina-studio" target="_blank" rel="noopener">GitHub</a>'}</footer>
  </main>''');
 }
 
@@ -127,13 +180,13 @@ String agenda() {
   final slots = today.where((b) => b['status'] != 'cancelled').toList();
   final done = slots.where((b) => b['status'] == 'completed').length;
   final summary =
-      '<div class="summary"><span>${slots.length} atendimentos</span><span>$done concluídos</span><span>${slots.length - done} agendados</span></div>';
+      '<div class="summary"><span>${slots.length} no dia</span><span>$done ${done == 1 ? "concluído" : "concluídos"}</span><span>${slots.length - done} ${slots.length - done == 1 ? "agendado" : "agendados"}</span></div>';
   final filter =
       '<select id="worker" aria-label="Filtrar profissional"><option value="">Toda a equipe</option>${team.map((r) => option(r["id"], r["name"], worker)).join()}</select>';
   final missing = kinds.keys.where((k) => rows(data, k).isEmpty);
   if (missing.isNotEmpty) {
-    return '''<section class="empty"><h2>Prepare o primeiro atendimento</h2>
-   <p>Cadastre sua equipe, os serviços com duração e preço e os clientes para começar a agendar.</p>
+    return '''<section class="empty welcome"><img src="atelier.svg" alt=""><h2>Prepare o primeiro atendimento</h2>
+   <p>Inclua os cadastros que faltam. Depois, escolha um horário na agenda.</p>
    <div class="controls">${missing.map((k) => button('new', actions[k]!, arg: k, css: 'outline')).join()}</div></section>''';
   }
   final hours = List.generate(12, (i) => '<div>${pad(i + 8)}:00</div>').join();
@@ -153,7 +206,7 @@ String agenda() {
       final service = esc(lookup(data, 'services', b['serviceId'])['name']);
       final end = hhmm(start + duration);
       final complete = b['status'] == 'completed';
-      return '''<button class="event ${tone(id)} ${duration < 45 ? 'short' : ''}" data-action="edit" data-value="bookings/${b['id']}" style="top:calc(${(start - 480) / 60} * var(--hour) + 1px);height:calc(${duration / 60} * var(--hour) - 2px)" title="$name · $service · $time–$end · ${statuses[b['status']]}">
+      return '''<button class="event ${tone(id)} ${duration <= 15 ? 'tiny' : duration < 60 ? 'short' : ''}" data-action="edit" data-value="bookings/${b['id']}" style="top:calc(${(start - 480) / 60} * var(--hour) + 1px);height:calc(${duration / 60} * var(--hour) - 2px)" title="$name · $service · $time–$end · ${statuses[b['status']]}">
    <strong>$name</strong><small>$service</small><span>$time – $end</span>${complete ? '<i aria-label="Concluído">${icon("check")}</i>' : ''}</button>''';
     }).join();
     return '<div class="lane"><div class="lane-title">${person(s, s["role"], tone: (id - 1) % 4)}</div><div class="hours">$ticks$items</div></div>';
@@ -164,8 +217,13 @@ String agenda() {
           '${b["time"]} · ${esc(lookup(data, "clients", b["clientId"])["name"])} · ${esc(lookup(data, "staff", b["staffId"])["name"])}',
           arg: 'bookings/${b["id"]}'))
       .join();
-  return '''<div class="toolbar">${dateBar()}$filter</div>$summary
- <section class="calendar"><div class="tracks" style="--cols:${list.length}"><div class="labels"><div class="lane-title">Hora</div>$hours</div>${list.map(lane).join()}</div></section>
+  final toggle =
+      '<div class="switch">${button("layout", icon("grid"), hint: "Grade de horários", arg: "grid", css: useList ? "" : "active")}${button("layout", icon("list"), hint: "Lista do dia", arg: "list", css: useList ? "active" : "")}</div>';
+  final grid =
+      '''<section class="calendar"><div class="tracks" style="--cols:${list.length}"><div class="labels"><div class="lane-title">Hora</div>$hours</div>${list.map(lane).join()}</div></section>''';
+  return '''<div class="toolbar">${dateBar()}<div class="filters">$filter$toggle</div></div>
+ ${week()}$summary
+ ${useList ? appointments(slots) : grid}
  ${cancelled.isNotEmpty ? '<details><summary>Cancelados (${cancelled.length})</summary>$cancelledRows</details>' : ''}''';
 }
 
